@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shielded Invoice Studio — private invoices for BNB Chain freelancers</title>
+<meta name="description" content="Private invoicing prototype for the BNB Chain Privacy Hackathon AnomaPay track: selective disclosure, accounting receipts, memo leak checker. No wallet, no real funds.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <h1>🛡️ Shielded Invoice Studio</h1>
+  <p class="tag">Get paid on BNB Chain without publishing your client list, rates, or income.
+  Built for the <strong>AnomaPay — “Onchain Privacy Made Easy”</strong> track of the BNB Chain Privacy Hackathon.</p>
+  <p class="demo"><strong>Honest prototype:</strong> no wallet connection, no real funds, no network calls — nothing leaves your browser.
+  Hash commitments demonstrate selective disclosure; they are <em>not</em> zero-knowledge proofs.
+  Real settlement is designed to plug into AnomaPay shielded transfers (see README).</p>
+  <p>
+    <button id="tour" type="button">▶ 60-second guided demo</button>
+    <span class="muted">or pick a scenario:</span>
+    <button class="preset" data-preset="freelancer" type="button">Freelancer</button>
+    <button class="preset" data-preset="payroll" type="button">Team payroll</button>
+    <button class="preset" data-preset="merchant" type="button">Merchant</button>
+  </p>
+  <p id="tourOut" class="tour" hidden></p>
+</header>
+
+<section id="payerMode" class="card" hidden>
+  <h2>💳 Payment request (payer view)</h2>
+  <p class="muted">You opened a payment link. It contains <strong>only</strong> the fields the seller chose to disclose —
+  hidden fields are not in the link at all. In production this page would hand off to an AnomaPay shielded transfer.</p>
+  <pre id="payerModeOut"></pre>
+  <button id="payerPay" type="button">Pay shielded (simulated)</button>
+  <p id="payerPayOut"></p>
+</section>
+
+<main>
+<section class="card" id="step1">
+  <h2>1 · Create a private invoice</h2>
+  <label>Your display name <input id="seller" value="Hao — independent developer"></label>
+  <label>Client (private) <input id="client" value="Acme Studio"></label>
+  <label>Work description (private) <input id="desc" value="Landing page + API integration"></label>
+  <div class="row">
+    <label>Amount <input id="amount" type="number" value="850" min="0" step="0.01"></label>
+    <label>Token
+      <select id="token"><option>USDT</option><option>USDC</option><option>BNB</option></select>
+    </label>
+    <label>Due <input id="due" type="date"></label>
+  </div>
+  <fieldset>
+    <legend>What the payer may see (selective disclosure)</legend>
+    <label class="chk"><input type="checkbox" id="showAmount" checked> amount</label>
+    <label class="chk"><input type="checkbox" id="showDesc" checked> description</label>
+    <label class="chk"><input type="checkbox" id="showClient"> client name</label>
+  </fieldset>
+  <button id="create" type="button">Create shielded invoice</button>
+  <div id="invoiceOut" aria-live="polite"></div>
+  <p>
+    <button id="copyLink" type="button" disabled>Copy payer payment link</button>
+    <button id="printInvoice" type="button" disabled>Print / save PDF</button>
+  </p>
+  <pre id="linkOut" hidden></pre>
+</section>
+
+<section class="card" id="step2">
+  <h2>2 · What everyone else sees</h2>
+  <p>On a public chain, a normal transfer exposes sender, receiver, amount and timing forever.
+  With a shielded payment, outsiders see only that <em>some</em> shielded transfer happened.</p>
+  <div class="compare">
+    <div class="bad"><h3>❌ Public transfer</h3><pre id="publicView">Create an invoice to compare.</pre></div>
+    <div class="good"><h3>✅ Shielded (AnomaPay-style)</h3><pre id="shieldedView">Create an invoice to compare.</pre></div>
+  </div>
+  <p>Outsider information leaked: <strong id="leakScore">—</strong></p>
+  <div class="meter"><div id="leakBar"></div></div>
+</section>
+
+<section class="card" id="step3">
+  <h2>3 · Invoice book (stored only in this browser)</h2>
+  <div id="book"><p class="muted">No invoices yet.</p></div>
+  <p id="bookTotals" class="muted"></p>
+</section>
+
+<section class="card" id="step4">
+  <h2>4 · Accounting receipt (only you can generate it)</h2>
+  <p>Privacy should not break bookkeeping. The invoice owner can export a receipt that reveals
+  exactly the fields an accountant or tax filing needs — and nothing else. Anyone holding the
+  receipt can verify it against the invoice commitment; changing any field breaks verification.</p>
+  <button id="receipt" type="button" disabled>Export receipt (.json)</button>
+  <button id="verify" type="button" disabled>Verify current receipt</button>
+  <button id="tamper" type="button" disabled>Try tampering the amount</button>
+  <label>…or verify a receipt someone sent you
+    <textarea id="receiptIn" rows="4" placeholder="Paste receipt JSON here"></textarea></label>
+  <button id="verifyIn" type="button">Verify pasted receipt</button>
+  <pre id="receiptOut" aria-live="polite"></pre>
+</section>
+
+<section class="card" id="step5">
+  <h2>5 · Privacy leak check</h2>
+  <p>Paste a payment note / memo you were about to put on-chain. We flag what it would leak.</p>
+  <textarea id="memo" rows="3" placeholder="e.g. Payment for Acme Studio website, invoice #12, 850 USDT"></textarea>
+  <button id="check" type="button">Check leaks</button>
+  <p id="memoScore"></p>
+  <ul id="leaks"></ul>
+</section>
+</main>
+
+<footer>
+  <p>How it maps to AnomaPay: invoice = payment intent → shielded transfer inside the AnomaPay pool
+  (mint → transfer → burn) → selective-disclosure receipt for accounting.
+  Docs: docs.anoma.net · App: anomapay.app · LLM-assisted entry, as the track welcomes.</p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
